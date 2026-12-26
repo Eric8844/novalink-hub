@@ -1,0 +1,38 @@
+[package]
+name = "novalink-hub"
+version = "0.1.1"
+description = "NovaLink Hub - local software manager"
+authors = ["NovaLink"]
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "novalink_hub_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rfd = "0.15"
+# Windows 上走系统自带的 schannel：公司代理 / 安全软件做 TLS 拦截时，它用的是系统证书库，
+# 而 rustls 自带的根证书不认这些拦截证书，用户就会一直看到「暂时连不上 GitHub」。
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "native-tls", "stream", "json"] }
+tokio = { version = "1", features = ["fs", "io-util", "sync", "time", "rt"] }
+futures-util = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[profile.dev]
+incremental = true
